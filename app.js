@@ -3,7 +3,10 @@ const ctx = canvas.getContext("2d");
 const togglePill = document.getElementById("toggle-pill");
 const greetingText = document.getElementById("greeting-text");
 const styleBtn = document.getElementById("style-btn");
+const styleLabel = document.getElementById("style-label");
 const musicBtn = document.getElementById("music-btn");
+const musicIconOff = document.getElementById("music-icon-off");
+const musicIconOn = document.getElementById("music-icon-on");
 const shareBtn = document.getElementById("share-btn");
 const toast = document.getElementById("toast");
 const settingsBtn = document.getElementById("settings-btn");
@@ -22,10 +25,10 @@ let height = 0;
 let dpr = 1;
 
 const TREE_STYLES = [
-  { id: "classic", label: "🎄 Classic ASCII" },
-  { id: "frosted", label: "❄️ Frosted Pine" },
-  { id: "neon", label: "🌈 Neon Cyber" },
-  { id: "spiral", label: "✨ Golden Spiral" },
+  { id: "classic", label: "Classic ASCII" },
+  { id: "frosted", label: "Frosted Pine" },
+  { id: "neon", label: "Neon Cyber" },
+  { id: "spiral", label: "Golden Spiral" },
 ];
 let currentStyleIndex = 0;
 
@@ -34,17 +37,18 @@ let morphProgress = 0; // 0 = tree, 1 = QR
 let targetMorph = 0;
 
 const urlParams = new URLSearchParams(window.location.search);
-let qrText = urlParams.get("text") || "Merry Christmas! 🎄";
+let qrText = urlParams.get("text") || "Merry Christmas!";
 let recipientName = urlParams.get("to") || "";
 let particles = [];
 let snow = [];
 let sparkles = [];
+let ripples = [];
 let qrModuleSize = 10;
 const pointer = { x: -9999, y: -9999, active: false };
 
 function updateGreeting() {
   if (recipientName.trim()) {
-    greetingText.textContent = `Merry Christmas, ${recipientName.trim()}! ✨`;
+    greetingText.textContent = `Merry Christmas, ${recipientName.trim()}!`;
     greetingText.classList.remove("hidden");
   } else {
     greetingText.classList.add("hidden");
@@ -540,11 +544,29 @@ function animate(time) {
     ctx.fill();
   }
 
+  // Expanding ripple rings on click/tap
+  for (let i = ripples.length - 1; i >= 0; i--) {
+    const rp = ripples[i];
+    rp.r += 3.2;
+    rp.alpha -= 0.025;
+    if (rp.alpha <= 0) {
+      ripples.splice(i, 1);
+      continue;
+    }
+    ctx.globalAlpha = rp.alpha;
+    ctx.strokeStyle = "#ffffff";
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.arc(rp.x, rp.y, rp.r, 0, Math.PI * 2);
+    ctx.stroke();
+  }
+
   ctx.globalAlpha = 1;
   requestAnimationFrame(animate);
 }
 
 function spawnSparkles(x, y) {
+  ripples.push({ x, y, r: 4, alpha: 0.7 });
   const colors = ["#fde047", "#4ade80", "#f472b6", "#38bdf8", "#ffffff"];
   for (let i = 0; i < 28; i++) {
     const angle = Math.random() * Math.PI * 2;
@@ -567,13 +589,15 @@ let isPlayingMusic = false;
 
 musicBtn.addEventListener("click", async () => {
   isPlayingMusic = !isPlayingMusic;
-  musicBtn.textContent = isPlayingMusic ? "🎵" : "🔇";
+  musicIconOff.classList.toggle("hidden", isPlayingMusic);
+  musicIconOn.classList.toggle("hidden", !isPlayingMusic);
   if (isPlayingMusic) {
     try {
       await bgMusic.play();
     } catch {
       isPlayingMusic = false;
-      musicBtn.textContent = "🔇";
+      musicIconOff.classList.remove("hidden");
+      musicIconOn.classList.add("hidden");
     }
   } else {
     bgMusic.pause();
@@ -607,6 +631,18 @@ canvas.addEventListener("mousemove", (e) => {
   pointer.active = true;
 });
 
+canvas.addEventListener("touchmove", (e) => {
+  if (e.touches.length > 0) {
+    pointer.x = e.touches[0].clientX;
+    pointer.y = e.touches[0].clientY;
+    pointer.active = true;
+  }
+}, { passive: true });
+
+canvas.addEventListener("touchend", () => {
+  pointer.active = false;
+});
+
 canvas.addEventListener("mouseleave", () => {
   pointer.active = false;
 });
@@ -623,7 +659,7 @@ window.addEventListener("keydown", (e) => {
 
 styleBtn.addEventListener("click", () => {
   currentStyleIndex = (currentStyleIndex + 1) % TREE_STYLES.length;
-  styleBtn.textContent = TREE_STYLES[currentStyleIndex].label;
+  styleLabel.textContent = TREE_STYLES[currentStyleIndex].label;
   buildTargets();
 });
 

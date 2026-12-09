@@ -50,11 +50,24 @@ body {
   transform: translateX(-50%) scale(0.97);
 }
 
+.icon {
+  width: 17px;
+  height: 17px;
+  flex-shrink: 0;
+}
+
+.icon.hidden {
+  display: none;
+}
+
 .style-pill {
   top: auto;
   bottom: 20px;
   left: 20px;
   transform: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
 }
 
 .style-pill:active {
