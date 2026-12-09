@@ -561,72 +561,22 @@ function spawnSparkles(x, y) {
   }
 }
 
-// YouTube background music player (with Web Audio fallback for file://)
-let ytPlayer = null;
-let ytReady = false;
+// Background music player (mistletoe.mp3)
+const bgMusic = document.getElementById("bg-music");
 let isPlayingMusic = false;
 
-window.onYouTubeIframeAPIReady = function () {
-  ytPlayer = new YT.Player("yt-player", {
-    height: "1",
-    width: "1",
-    videoId: "LUjn3RpkcKY",
-    playerVars: {
-      autoplay: 0,
-      loop: 1,
-      playlist: "LUjn3RpkcKY",
-    },
-    events: {
-      onReady: () => {
-        ytReady = true;
-        if (isPlayingMusic) ytPlayer.playVideo();
-      },
-    },
-  });
-};
-
-let audioCtx = null;
-let musicTimer = null;
-const MELODY = [
-  [659.25, 0.25], [659.25, 0.25], [659.25, 0.5],
-  [659.25, 0.25], [659.25, 0.25], [659.25, 0.5],
-  [659.25, 0.25], [783.99, 0.25], [523.25, 0.35], [587.33, 0.15], [659.25, 0.8],
-];
-let noteIdx = 0;
-
-function playNextNote() {
-  if (!isPlayingMusic || ytReady || !audioCtx) return;
-  const [freq, dur] = MELODY[noteIdx % MELODY.length];
-  noteIdx++;
-  const osc = audioCtx.createOscillator();
-  const gain = audioCtx.createGain();
-  osc.type = "sine";
-  osc.frequency.value = freq;
-  gain.gain.setValueAtTime(0.06, audioCtx.currentTime);
-  gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur * 0.9);
-  osc.connect(gain);
-  gain.connect(audioCtx.destination);
-  osc.start();
-  osc.stop(audioCtx.currentTime + dur);
-  musicTimer = setTimeout(playNextNote, dur * 1000);
-}
-
-musicBtn.addEventListener("click", () => {
+musicBtn.addEventListener("click", async () => {
   isPlayingMusic = !isPlayingMusic;
   musicBtn.textContent = isPlayingMusic ? "🎵" : "🔇";
-
-  if (ytReady && ytPlayer) {
-    if (isPlayingMusic) ytPlayer.playVideo();
-    else ytPlayer.pauseVideo();
-  } else {
-    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-    if (audioCtx.state === "suspended") audioCtx.resume();
-    if (isPlayingMusic) {
-      noteIdx = 0;
-      playNextNote();
-    } else {
-      clearTimeout(musicTimer);
+  if (isPlayingMusic) {
+    try {
+      await bgMusic.play();
+    } catch {
+      isPlayingMusic = false;
+      musicBtn.textContent = "🔇";
     }
+  } else {
+    bgMusic.pause();
   }
 });
 
