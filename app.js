@@ -203,15 +203,6 @@ function buildClassicTree(count) {
     }
   }
 
-  // Pad or trim to match `count`
-  while (points.length < count) {
-    const sample = points[Math.floor(Math.random() * points.length)];
-    points.push({ ...sample });
-  }
-  if (points.length > count) {
-    points.length = count;
-  }
-
   return points;
 }
 
@@ -259,8 +250,6 @@ function buildFrostedTree(count) {
     }
   }
 
-  while (points.length < count) points.push({ ...points[Math.floor(Math.random() * points.length)] });
-  if (points.length > count) points.length = count;
   return points;
 }
 
@@ -374,8 +363,12 @@ function buildQRPoints(matrix) {
 function buildTargets() {
   const matrix = generateQRMatrix(qrText);
   const qrPoints = matrix ? buildQRPoints(matrix) : [];
-  const totalParticles = Math.max(qrPoints.length, 1500);
-  const treePoints = buildTreePoints(totalParticles);
+  const treePoints = buildTreePoints(Math.max(qrPoints.length, 1500));
+  const totalParticles = Math.max(qrPoints.length, treePoints.length);
+
+  while (treePoints.length < totalParticles) {
+    treePoints.push({ ...treePoints[Math.floor(Math.random() * treePoints.length)] });
+  }
 
   const prevParticles = particles;
   particles = [];
