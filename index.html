@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Christmas Tree QR</title>
+  <link rel="stylesheet" href="style.css" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+  <script src="https://www.youtube.com/iframe_api"></script>
+</head>
+<body>
+  <canvas id="scene"></canvas>
+
+  <button id="toggle-pill" class="pill" type="button" aria-label="Toggle between Christmas tree and QR code">
+    Tap the tree to see QR code
+  </button>
+
+  <p id="greeting-text" class="greeting hidden"></p>
+
+  <button id="style-btn" class="pill style-pill" type="button" title="Switch Christmas tree design" aria-label="Switch Christmas tree design">
+    🎄 Classic ASCII
+  </button>
+
+  <div class="bottom-actions">
+    <button id="music-btn" class="icon-btn" type="button" title="Toggle Christmas music" aria-label="Toggle Christmas music">
+      🔇
+    </button>
+    <button id="share-btn" class="icon-btn" type="button" title="Copy shareable link" aria-label="Copy shareable link">
+      🔗
+    </button>
+    <button id="settings-btn" class="icon-btn" type="button" title="Customize QR link or message" aria-label="Customize QR link or message">
+      ⚙
+    </button>
+  </div>
+
+  <div id="toast" class="toast hidden">Link copied!</div>
+
+  <div id="settings-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-card">
+      <h2 id="modal-title">Customize QR &amp; Greeting</h2>
+      <p class="modal-desc">Enter a URL or message for the QR code, and an optional recipient name.</p>
+      <input id="qr-input" type="text" placeholder="https://example.com or Merry Christmas!" />
+      <input id="to-input" type="text" placeholder="Recipient name (optional, e.g. Alex)" />
+      <div class="modal-actions">
+        <button id="cancel-btn" class="btn secondary" type="button">Cancel</button>
+        <button id="save-btn" class="btn primary" type="button">Update QR</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="yt-player" style="position: fixed; left: -9999px; width: 1px; height: 1px; opacity: 0; pointer-events: none;"></div>
+  <script src="app.js"></script>
+</body>
+</html>
